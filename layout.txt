@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><title>魏毅 · 推荐策略研究</title>
+<style>
+body{background:#f2f5f5;color:#183449;font:16px/1.6 "Microsoft YaHei",sans-serif;margin:0}main{max-width:1050px;margin:26px auto;padding:0 24px}nav{display:flex;align-items:center;gap:8px}b{color:#047565}nav b{margin-right:auto;letter-spacing:2px}button,select{font:inherit;color:inherit;border:1px solid #d5e2e1;background:white;border-radius:7px;padding:6px 13px;cursor:pointer}button.on{background:#103e49;color:white}h1{font-size:28px;margin:24px 0 8px}section{background:white;border-radius:12px;padding:18px 24px;margin:16px 0}td,th{text-align:right;padding:6px 12px;border-bottom:1px solid #edf1f2}td:first-child,th:first-child{text-align:left}table{border-collapse:collapse;width:100%}th,small{color:#527078}tr:last-child{font-weight:bold}span{display:inline-block;padding:5px 10px;background:#edf3f5;margin:4px;font:15px consolas}span.hit{background:#baf1dd;color:#005642}pre{overflow:auto;background:#122b3a;color:#e2f2ef;padding:18px;font:15px/1.6 Consolas}summary{cursor:pointer}i{height:18px;background:#128976;display:inline-block;margin:0 16px}a{color:#04685d}
+</style>
+<main><nav><b>魏毅　/　推荐策略研究</b></nav><div id="body"></div><small>公开数据 · 本地离线回放　 |　 <a href="ads/Demo.html">广告分析独立演示</a></small></main>
+<template id="sql">FUND_SQL</template><template id="py">RANK_CODE</template><template id="ad">ADS_SQL</template>
+<script>
+const [q,c,s,r]=DATA_JSON, el=document.querySelector('#body'),names=['季度回测','个案回放','客户分层','曝光频次','代码核验']
+function tab(h,t){return '<section><table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+t.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table></section>'}
+function view(k){
+document.querySelectorAll('button').forEach((v,i)=>v.className=i===k?'on':'')
+if(k===0){
+let rows=q.map((v,i)=>[v.start.slice(0,4)+' Q'+(i%4+1),v.users,v.new_all,v.popular,v.itemCF,v.hybrid,v.hybrid-v.popular])
+rows.push(['合计',...rows[0].slice(1).map((_,j)=>rows.reduce((m,x)=>m+x[j+1],0))])
+el.innerHTML='<h1>基金交叉销售 · 三个推荐位如何分配</h1>FAR-Trans　 /　5,972 名客户　 /　季初推荐未持有基金，当季买入任一候选记一次命中。'+tab(['季度','入选','新购','热门','协同过滤','混合','混合 − 热门'],rows)+'<section><b>混合 278 / 26,592　 ·　热门 250 / 26,592</b><br>每个客户每季计一次，未买入者保留。差值约 0.105 个百分点，客户级 Bootstrap 95% 区间为 0.037 至 0.175 个百分点。历史命中无法直接证明上线增量。</section>'}
+if(k===1){
+el.innerHTML='<h1>单个客户 · 从持仓到命中</h1><select>'+c.map((x,i)=>'<option value="'+i+'">'+x[0]+'　'+x[1]+'</option>').join('')+'</select>　按结果选取示例，仅供解释。<div id="detail"></div>'
+let select=el.querySelector('select')
+function show(){let x=c[+select.value];document.querySelector('#detail').innerHTML='<section>'+x.slice(2).map((items,j)=>'<p>'+['期初持仓','热门前三','共持相似度前三','热门首位 + 两个去重相似候选','当季实际买入'][j]+'<br>'+items.map(v=>'<span class="'+(x[5].includes(v)&&x[6].includes(v)?'hit':'')+'">'+v+'</span>').join('')+'</p>').join('')+'</section>绿色表示混合名单与实际买入的交集。仅显示基金编号。两套基线都过滤已持有和过去 180 天无人买入的基金。'}
+select.onchange=show;show()}
+if(k===2){el.innerHTML='<h1>交易活跃度与期初持仓</h1>每组按客户季度统计，两个维度各自独立。'+tab(['分层','样本','新购','新购率','热门命中','混合命中'],['True','False','single','multi'].map((l,i)=>{let v=s.filter(x=>x.level==l),sum=k=>v.reduce((t,x)=>t+x[k],0);return [['180 天内有交易','180 天内无交易','持有一只','持有多只'][i],sum('users'),sum('new'),(100*sum('new')/sum('users')).toFixed(2)+'%',sum('hot'),sum('mix')]}))+'<section>活跃组新购比例更高。低活跃组样本更大，混合策略多命中 22 个客户季度。两组都应保留随机对照。</section>'}
+if(k===3)el.innerHTML='<h1>重复曝光与点击行为</h1>Criteo 公开研究子样本　 /　50 万行曝光　 /　13,664 个至少曝光五次的用户与活动组合<section>'+r.map((x,i)=>'<p>第 '+(i+1)+' 次<i style="width:'+x+'%"></i>'+x+'%</p>').join('')+'</section>第五次比首次低 14.34 个百分点。样本经过筛选，不能由此推断减少曝光会提升转化。建议按用户随机测试频控。'
+if(k===4)el.innerHTML='<h1>核心代码 · 本次回测脚本摘录</h1>'+['sql','py','ad'].map((id,i)=>'<section><details '+(i?'':'open')+'><summary>'+['SQLite · 季初持仓和档案','Python · 相似度与混合推荐','SQLite · 曝光序列'][i]+'</summary>'+document.getElementById(id).innerHTML+'</details></section>').join('')
+}
+names.forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>view(i);document.querySelector('nav').append(b)});view(0)
+</script>
+

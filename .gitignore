@@ -1,0 +1,7 @@
+fund/mtf.csv
+fund/transactions.csv
+fund/customer_information.csv
+fund/asset_information.csv
+ads/*.gz
+**/log.txt
+__pycache__/

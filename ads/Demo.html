@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>重复曝光与点击行为 · 魏毅</title>
+<style>
+body{margin:auto;max-width:1000px;padding:4vh 5%;background:#f4f6f8;color:#153246;font:16px/1.7 "Microsoft YaHei",sans-serif}header{color:#126e70;letter-spacing:2px;font-weight:bold}h1{margin:16px 0 4px;font-size:30px}section,details{background:white;border:1px solid #dde6eb;border-radius:14px;padding:18px 24px;margin:14px 0}button{cursor:pointer;padding:9px 15px;background:white;color:#153246;border:1px solid #cddde3;border-radius:8px;font:inherit;margin:4px}button.on{background:#124956;color:white}article{display:flex;gap:14px;flex-wrap:wrap}article section{flex:1;margin:10px 0;min-width:150px}strong{display:block;font-size:27px;color:#007565}small{color:#576f83}summary{font-weight:bold;cursor:pointer}pre{overflow:auto;background:#102d3c;color:#d4f7f3;padding:14px}b{color:#007565}.bar{display:grid;grid-template-columns:75px 1fr 78px;gap:12px;margin:15px 0;align-items:center}.track{background:#edf3f6;border-radius:6px}i{display:block;height:20px;background:#148579;border-radius:5px}.bar:last-child i{background:#364c84}a{color:#146667}
+</style>
+<header>魏毅　 /　 CRITEO　 ·　 用户行为研究</header>
+<h1>重复曝光与点击行为</h1>
+同一用户、同一广告活动，连续比较前五次观测曝光的点击率。<p>
+<button onclick="draw(0)">至少 5 次曝光</button><button onclick="draw(2)">至少 10 次曝光</button><button onclick="draw(1)">剔除时间并列</button>
+<div id="result" aria-live="polite"></div>
+<details><summary>数据与 SQL　｜　如何得到可比的五次观测</summary>主样本含 500,000 行曝光，按用户和活动分组，在组内按时间排序，每个位置的分母都是入选组合数。带转化标记的 18,773 行对应 11,455 个不同转化 ID，不能按行数计算转化次数。<pre>WITH ranked AS (
+ SELECT *,row_number() OVER w AS k,
+ count(*) OVER (PARTITION BY uid,campaign) AS n,
+ count(*) OVER (PARTITION BY uid,campaign,timestamp) AS ties
+ FROM logs WINDOW w AS (PARTITION BY uid,campaign ORDER BY timestamp,rowid)
+)
+SELECT uid,campaign,max(n) AS exposures,max(ties) AS max_tie,
+ max(case when k=1 then click end) c1,
+ max(case when k=2 then click end) c2,
+ max(case when k=3 then click end) c3,
+ max(case when k=4 then click end) c4,
+ max(case when k=5 then click end) c5
+FROM ranked GROUP BY uid,campaign HAVING max(n)&gt;=5
+</pre></details>
+<details><summary>下一步　｜　频控 A/B 实验提案（未执行）</summary><p>先确认现有频次上限。若允许超过四次，可将符合条件的用户随机分为现有策略组和同一活动每周最多四次组，保持创意与预算规则一致。检查跨组重复、分流比例、历史活跃度与观测窗口。</p>主指标为分组后 7 日转化用户数除以原分组人数，包含没有曝光的人。辅看点击次数除以曝光次数、每用户收入和投诉率。不可用实验后达到五次曝光的人筛选两组。</details>
+<small>来源　<a href="https://github.com/ridswnt10/creative_fatigue_analysis/tree/main/data/samples">Criteo 公开研究子样本</a>　·　CC BY-NC-SA 4.0　·　离线描述性分析</small>
+<script>
+const data=[{"sample":"all","pairs":13664,"users":12779,"campaigns":631,"c1":0.528468969555035,"c2":0.447453161592506,"c3":0.415764051522248,"c4":0.391832552693208,"c5":0.385026346604216,"delta":-0.14344262295082,"lower":-0.153626661375211,"upper":-0.13278148854481,"omit_min":-0.146359864202188,"omit_max":-0.142531440758991,"lost":3773,"gained":1813},{"sample":"unique_time","pairs":13664,"users":12779,"campaigns":631,"c1":0.528468969555035,"c2":0.447453161592506,"c3":0.415764051522248,"c4":0.391832552693208,"c5":0.385026346604216,"delta":-0.14344262295082,"lower":-0.153626661375211,"upper":-0.13278148854481,"omit_min":-0.146359864202188,"omit_max":-0.142531440758991,"lost":3773,"gained":1813},{"sample":"ten_plus","pairs":3607,"users":3445,"campaigns":464,"c1":0.555309121153313,"c2":0.507069586914333,"c3":0.474078181314111,"c4":0.470751316883837,"c5":0.470474078181314,"delta":-0.084835042971999,"lower":-0.104899701965248,"upper":-0.064791250157598,"omit_min":-0.089573732718894,"omit_max":-0.082797202797203,"lost":841,"gained":535}],fmt=n=>n.toLocaleString('en-US'),pp=n=>(100*n).toFixed(2)
+function draw(j){
+let d=data[j];document.querySelectorAll('button').forEach((b,i)=>b.className=[0,2,1][i]==j?'on':'')
+let box=(l,x)=>'<section>'+l+'<strong>'+x+'</strong></section>'
+document.querySelector('#result').innerHTML='<article>'+box('用户 × 活动组合',fmt(d.pairs))+box('去重用户',fmt(d.users))+box('第五次相对首次的差值',pp(d.delta)+' 个百分点')+'</article><section><b>各次观测点击率</b>　<small>横轴范围 0 至 60%</small>'+[1,2,3,4,5].map(i=>'<div class="bar">第 '+i+' 次<div class="track"><i style="width:'+d['c'+i]*100/0.6+'%"></i></div>'+pp(d['c'+i])+'%</div>').join('')+'</section><section><b>配对核算</b>　首次点击、第五次未点的组合有 '+fmt(d.lost)+' 个，反向有 '+fmt(d.gained)+' 个。净差为 '+fmt(d.gained-d.lost)+' / '+fmt(d.pairs)+'。<br>按用户重采样 5,000 次，差值的 95% 区间为 '+pp(d.lower)+' 至 '+pp(d.upper)+' 个百分点。逐一移除活动后，差值在 '+pp(d.omit_min)+' 至 '+pp(d.omit_max)+' 个百分点之间。</section>'+(j==2?'高频子组降幅较小，进入这组的用户本身可能不同。':j==1?'剔除有时间并列的组合后，主样本规模未变。':'样本只包括达到曝光门槛的组合。')+' 这些关联不能证明广告疲劳，也不能推出第四次就应停止展示。'
+}draw(0)
+</script></html>
