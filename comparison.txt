@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>基金推荐策略对照研究 · 魏毅</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#163144;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1160px;margin:auto;padding:0 3% 40px}header{background:#102e40;color:white}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{padding:18px 0}a{color:inherit;text-decoration:none;border-bottom:1px solid #8ba3aa}h1{font-size:clamp(23px,3vw,34px);margin:12px 0 4px}h2{font-size:18px;margin:0}small{color:#526b7c;font-size:13px}header small{color:#b7d8df}button,select{max-width:100%;border:1px solid #c4d3d9;border-radius:7px;padding:8px 11px;background:white;color:#18384c;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#0b6b65;color:white;border-color:#0b6b65}section,article,details{background:white;border:1px solid #dce6ea;border-radius:12px;padding:18px;margin:14px 0}article{margin:0}strong{display:block;font-size:26px;color:#096c66}#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:15px}.scroll{overflow:auto}table{width:100%;white-space:nowrap;border-collapse:collapse;text-align:right;font-size:14px}td,th{padding:9px 10px;border-bottom:1px solid #e7eff2}th{color:#557083;font-weight:500}td:first-child,th:first-child{text-align:left}tr.sel{background:#def3ee;color:#054f4c;font-weight:bold}tr.base{background:#edf3fa}summary{cursor:pointer;font-weight:bold}.note{border-left:4px solid #18897f;background:#e7f6f3;padding:12px 15px;margin:12px 0}.chart{display:flex;gap:12px;align-items:end;min-width:570px}.bar{flex:1;text-align:center}.bars{height:120px;display:flex;align-items:end;justify-content:center;gap:4px}i{width:22%;background:#9ab2c4;border-radius:4px 4px 0 0}i+i{background:#0d8277}em{font-style:normal;color:#006960}code{display:inline-block;margin:4px;padding:4px 7px;background:#eff4f8}code.hit{background:#bdeede}p{margin:10px 0}.opts{display:flex;flex-wrap:wrap;gap:5px}label{max-width:100%}@media(max-width:750px){#cards{grid-template-columns:1fr 1fr}section,article{padding:12px}body{font-size:14px}strong{font-size:21px}}
+</style>
+<header><main style="padding-bottom:24px"><nav><b>魏毅　 /　 FAR-TRANS</b><div><a href="Demo-v1.html">首版与个案</a>　<a href="ads/Demo.html">广告研究</a></div></nav><small>推荐策略研究　 /　 02　 ·　 2021 Q1 — 2022 Q3</small><h1>基金交叉销售策略对照</h1>每位客户每季推荐 3 只期初未持有的基金，当季买入任意一只记为一次命中。</main></header>
+<main>
+<section><div class="row"><div class="opts" id="period"></div><label>客群　<select id="group"></select></label></div><p><label>对照首版　<select id="model"></select></label></p><div id="method"></div></section>
+<div id="cards" aria-live="polite"></div>
+<section><div class="row"><h2>七种方案 · 同一批推荐机会</h2><small>浅蓝为首版，浅绿为所选方案　 /　 指标均为 @3</small></div><div id="table" class="scroll"></div><div id="comment" class="note"></div><small>Precision 按全部推荐位计算。Recall 和 NDCG 仅对发生新购的客户季度取平均。覆盖率按所选期间的全体候选基金并集计算。</small></section>
+<section><div class="row"><h2>逐季命中次数</h2><small>■ 首版　<em id="legend"></em></small></div><div class="scroll"><div id="chart" class="chart"></div></div><div id="ci"></div></section>
+<section><h2>真实案例 · 改变排序后谁被替换了</h2><p>独立案例库，按命中差异选择，不随上方筛选变化。绿色为当季买入的候选。</p><select id="case"></select><div id="trace"></div></section>
+<details><summary>计算口径与研究限制</summary><p>2021 年各组按命中次数在六种方案中择优，2022 年前三季固定分组规则。每个季初重算持仓与相似度。七季合计含开发期，且原研究已看过后期表现，属于探索性历史比较。</p><p>热门按近 180 天去重买家数排序。协同过滤按共持余弦相似度加总。时间衰减权重为 2 的负（距上次买入天数 / 180）次方，只调整客户已有持仓的贡献。观察期内买卖净份额为持仓代理。</p><p>Precision = 命中基金总数 / 全部推荐位。Recall = 每个新购客户季度命中品种数 / 新购品种数，再取均值。NDCG 对靠前的命中给予更高权重，按理想排序归一化。未进入候选池的新购也纳入分母。</p><p>按客户整组有放回抽样 5,000 次，固定已有推荐结果。区间未校正多重比较或共同市场波动。无真实推荐曝光、风险准入及线上实验记录，不能推断新增申购。</p></details>
+<small>公开金融交易数据 · Sanz-Cruzado 等，FAR-Trans（2024）　 /　 离线分析　 /　 CC BY 4.0</small></main>
+<script>
+const [rows,ci,examples]=PAYLOAD,$=id=>document.getElementById(id),names={v1:'首版 1+2',hot:'热门榜',cf:'协同过滤',two:'热门 2+1',decay:'衰减协同过滤',time_mix:'衰减 1+2',segment:'按活跃度分群'},labels={all:'全部客户',active:'180 天内有交易',quiet:'180 天内无交易',single:'持有一只',multi:'持有多只'},methods={v1:'保留一个热门位，再用共持相似度去重补齐。',two:'保留两个热门位，第三位留给未重复的相似基金。',hot:'按近 180 天购买人数取前三。',cf:'按与已有持仓的共持相似度之和取前三。',decay:'按最近买入日期衰减每只持仓的贡献，半衰期 180 天，不保留热门位。',time_mix:'固定一个热门位，另外两个位置按时间衰减后的相似得分补齐。',segment:'按 2021 年组内命中数选策略。活跃客户用热门 2+1，低活跃客户用衰减 1+2。'}
+let period='2022'
+const fmt=x=>x.toLocaleString('en-US'),sign=x=>(x>0?'+':'')+x, pct=x=>x==null?'—':x.toFixed(3)+'%',quarter=q=>q.slice(0,4)+' Q'+(1+(Number(q.slice(5,7))-1)/3)
+function init(id,map){for(let [k,n] of Object.entries(map))$(id).add(new Option(n,k))}
+init('group',labels);init('model',names);$('model').value='segment'
+for(let [key,label] of [['2021','2021 开发期'],['2022','2022 前三季'],['all','七季合计']]){let b=document.createElement('button');b.textContent=label;b.dataset.p=key;b.onclick=()=>{period=key;render()};$('period').append(b)}
+function render(){
+let g=$('group').value,m=$('model').value
+for(let b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.p===period)
+let data=rows.filter(x=>x.group===g&&x.period===period),base=data[0],r=data.find(x=>x.model===m)
+$('method').textContent=methods[m]
+$('cards').innerHTML=[['客户季度',fmt(r.n)],['有新购的客户季度',fmt(r.buyers)],['所选方案命中',fmt(r.hits)],['相对首版净命中',sign(r.hits-base.hits)]].map(([t,v])=>'<article><small>'+t+'</small><strong>'+v+'</strong></article>').join('')
+$('table').innerHTML='<table><tr>'+['策略','命中数','命中率','Precision','Recall','NDCG','品种覆盖率'].map(t=>'<th>'+t+'</th>').join('')+'</tr>'+data.map(x=>'<tr class="'+(x.model===m?'sel':x.model==='v1'?'base':'')+'">'+[names[x.model],x.hits,...[x.hr,x.precision,x.recall,x.ndcg,x.coverage].map(pct)].map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</table>'
+$('comment').textContent=m==='v1'?'首版为比较基准。':names[m]+' 独有命中 '+r.wins+' 次，首版独有命中 '+r.losses+' 次。命中率差 '+sign(Number((r.hr-base.hr).toFixed(3)))+' 个百分点。'
+let q=rows.filter(x=>x.period.length===10&&x.group===g&&(period==='all'||x.period.startsWith(period))),max=Math.max(1,...q.map(x=>x.hits))
+$('legend').textContent='■ '+names[m]
+$('chart').innerHTML=q.filter(x=>x.model==='v1').map(x=>{let a=x.hits,b=q.find(t=>t.period===x.period&&t.model===m).hits;return '<div class="bar"><small>'+a+' / <em>'+b+'</em></small><div class="bars"><i style="height:'+100*a/max+'%"></i><i style="height:'+100*b/max+'%"></i></div>'+quarter(x.period)+'</div>'}).join('')
+let v=ci.find(x=>x.period===period&&x.model===m)
+$('ci').innerHTML='<p>'+(g!=='all'?'分群仅展示描述性结果，区间请切至全部客户。':m==='v1'?'选择其他方案查看与首版的配对差异。':'相对首版，命中率差的 95% Bootstrap 区间为 '+v.lo.toFixed(3)+' 至 '+v.hi.toFixed(3)+' 个百分点。'+(v.lo<=0&&v.hi>=0?'区间包含零，无法确认有稳定改善。':'仅反映该时段客户抽样的不确定性。'))+'</p>'
+}
+$('group').onchange=$('model').onchange=render;render()
+examples.forEach(([q,m,v],i)=>$('case').add(new Option(quarter(q)+' · '+names[m]+(v>0?' 独有命中':' 漏掉首版命中'),i)))
+function show(){let [q,m,v,...list]=examples[$('case').selectedIndex];$('trace').innerHTML=list.map((a,i)=>'<p>'+['期初持仓','首版 1+2',names[m],'当季买入'][i]+'　'+a.map(t=>'<code class="'+(i>0&&i<3&&list[3].includes(t)?'hit':'')+'">'+t+'</code>').join('')+'</p>').join('')}
+$('case').onchange=show;show()
+</script></html>

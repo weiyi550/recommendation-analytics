@@ -15,3 +15,9 @@ assert list(rows['sample'])==['all','unique_time','ten_plus']
 assert ((rows.gained-rows.lost)/rows.pairs-rows.delta).abs().max()<1e-10
 ad=(r/'ads/page.txt').read_text('utf-8-sig').replace('DATA_HERE',rows.to_json(orient='records',double_precision=15)).replace('SQL_HERE',html.escape((r/'ads/cohort.sql').read_text('utf-8-sig')))
 (r/'ads/Demo.html').write_text(ad,'utf8')
+metrics=pd.read_csv(r/'fund/comparison.csv',dtype={'period':str})
+intervals=pd.read_csv(r/'fund/intervals.csv',dtype={'period':str})
+assert len(metrics)==350 and len(intervals)==21
+payload='['+metrics.to_json(orient='records')+','+intervals.to_json(orient='records')+','+(r/'fund/contrast.json').read_text('utf8')+']'
+(r/'Demo-v1.html').write_text(page,'utf8')
+(r/'Demo.html').write_text((r/'comparison.txt').read_text('utf-8-sig').replace('PAYLOAD',payload),'utf8')
