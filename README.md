@@ -2,33 +2,11 @@
 
 **魏毅 · Yi Wei**　|　Python · SQLite · pandas · NumPy
 
-[基金回测与标签口径](fund/)　·　[曝光分析与 SQL](ads/)　·　[下载策略对照演示](https://github.com/weiyi550/recommendation-analytics/raw/refs/heads/main/Demo.html)
+[基金回测与标签口径](fund/)　·　[曝光分析与 SQL](ads/)　·　[下载基金演示](https://github.com/weiyi550/recommendation-analytics/raw/refs/heads/main/Demo.html)
 
 [下载独立广告演示](https://github.com/weiyi550/recommendation-analytics/raw/refs/heads/main/ads/Demo.html)　·　[实验设计与指标口径](experiment.md)
 
-下载 Demo.html 后用浏览器打开。首版页面内可切换真实历史案例，查看三种策略的候选名单、实际买入和计算代码。GitHub 文件预览只展示源码。
-
-## 版本对照 · 保留首版作为默认基线
-
-[下载对照演示](https://github.com/weiyi550/recommendation-analytics/raw/refs/heads/main/Demo.html) · [下载首版](https://github.com/weiyi550/recommendation-analytics/raw/refs/heads/main/Demo-v1.html) · [实现](fund/compare.py) · [完整分层指标](fund/comparison.csv) · [配对区间](fund/intervals.csv)
-
-下载后直接用浏览器打开。若要切换页面，请下载整个仓库并解压，保留目录结构。原始分析、季度表和首版页面均保留。
-
-|策略|2021 开发期|2022 前三季|全部七季|
-|---|---:|---:|---:|
-|热门榜|187|63|250|
-|协同过滤|177|77|254|
-|首版 1+2|202|76|278|
-|热门 2+1|199|67|266|
-|衰减协同过滤|179|80|259|
-|衰减 1+2|203|76|279|
-|活跃度分群|204|76|280|
-
-计数单位为客户季度。2021 年活跃组用 2+1 多命中一次，低活跃组用衰减 1+2 多命中一次。冻结这一分组规则后，后期相对首版独有命中 3 次、漏掉 3 次，未观察到净改善。后期衰减协同过滤多命中 4 次，但客户级配对 Bootstrap 95% 区间为 −0.026 至 +0.096 个百分点，且后期数据在前期研究中已经看过。建议保留首版，不宣称上线收益。
-
-时间衰减只改变客户已有持仓对候选分数的贡献，权重为 0.5 的（距最近买入天数 / 180）次方。单只持仓通常不影响候选次序。七季中衰减混合版改变了 827 份多持仓名单，净增一次命中。候选池与首版一致。
-
-Precision@3 按所有推荐位计算。Recall@3 及 NDCG@3 仅对实际新购的客户季度取宏平均，含候选池未覆盖的目标。NDCG 使用二元相关性及对数折扣，按理想前三位归一。品种覆盖率按时段内全部客户候选池并集计算。置信区间固定推荐名单，按客户整组重抽 5,000 次，未校正多策略选择。
+下载 Demo.html 后用浏览器打开。页面内可切换真实历史案例，查看三种策略的候选名单、实际买入和计算代码。GitHub 文件预览只展示源码。
 
 ## 01　基金交叉销售
 
@@ -57,11 +35,9 @@ Precision@3 按所有推荐位计算。Recall@3 及 NDCG@3 仅对实际新购的
 ~~~bash
 python -m pip install -r requirements.txt
 python fund/far.py
-python fund/compare.py
 python ads/run.py
 python build.py
 ~~~
 
 完整重算前请按两个项目的 README 准备数据。公开仓库不包含客户明细与广告原始日志。案例按结果挑选用于解释算法，不用于估计总体效果。两个数据集互相独立，代码及文档使用 AI 辅助制作。
-
 
